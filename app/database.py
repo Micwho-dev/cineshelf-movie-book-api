@@ -27,16 +27,30 @@ def get_db_path() -> str:
     return str(DEFAULT_DB_PATH)
 
 
+_INITIALIZED_PATHS: set[str] = set()
+
+
 def get_connection() -> sqlite3.Connection:
-    """Open a SQLite connection with Row dict-like access enabled."""
-    conn = sqlite3.connect(get_db_path(), check_same_thread=False)
+    """Open a SQLite connection with Row dict-like access enabled.
+
+    Ensures the schema exists on first access for serverless cold starts.
+    """
+    db_path = get_db_path()
+    if db_path not in _INITIALIZED_PATHS:
+        should_seed = os.environ.get("CINESHELF_SEED_DATA", "true").lower() != "false"
+        _INITIALIZED_PATHS.add(db_path)
+        init_db(seed_sample_data=should_seed)
+    conn = sqlite3.connect(db_path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_db(seed_sample_data: bool = True) -> None:
     """Create the media_items table if missing and optionally insert starter records."""
-    conn = get_connection()
+    db_path = get_db_path()
+    _INITIALIZED_PATHS.add(db_path)
+    conn = sqlite3.connect(db_path, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
     try:
         conn.execute(
             """
