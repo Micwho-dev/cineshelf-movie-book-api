@@ -2,7 +2,15 @@
 
 > **Course:** ITP 133 – Systems Integration and Architecture 1 (Section IT 3A)  
 > **Author:** Noel Mico Regulada (Davao Oriental State University)  
-> **Tech Stack:** Python 3.13 · FastAPI · Pydantic v2 · SQLite · OpenAPI 3.1 (Swagger) · Pytest
+> **Tech Stack:** Python 3.13 · FastAPI · Pydantic v2 · SQLite · OpenAPI 3.1 (Swagger) · Pytest  
+> **Live Deployment:** https://cineshelf-movie-book-api.vercel.app/
+
+### Live Production Links (Vercel)
+- **Web App (Minimalist UI):** https://cineshelf-movie-book-api.vercel.app/
+- **Interactive Swagger UI:** https://cineshelf-movie-book-api.vercel.app/docs
+- **ReDoc API Reference:** https://cineshelf-movie-book-api.vercel.app/redoc
+- **OpenAPI 3.1 JSON Spec:** https://cineshelf-movie-book-api.vercel.app/openapi.json
+- **Live Catalog Endpoint:** https://cineshelf-movie-book-api.vercel.app/api/v1/items
 
 ---
 
@@ -38,9 +46,11 @@ movie-book-api/
 │   ├── database.py            # SQLite connection helper, table creation & starter seed data
 │   ├── schemas.py             # Pydantic models, validation rules & OpenAPI examples
 │   ├── repository.py          # Parameterized SQLite CRUD & statistics queries
-│   └── routers/
-│       ├── __init__.py
-│       └── items.py           # REST endpoints under /api/v1/items and /api/v1/stats
+│   ├── routers/
+│   │   ├── __init__.py
+│   │   └── items.py           # REST endpoints under /api/v1/items and /api/v1/stats
+│   └── static/
+│       └── index.html         # Minimalist light/dark web client served at /
 ├── tests/
 │   ├── __init__.py
 │   └── test_items_api.py      # 9 automated pytest unit & CRUD integration tests
@@ -51,6 +61,7 @@ movie-book-api/
 │   └── CineShelf_API_Project_Documentation.docx
 ├── postman/
 │   └── CineShelf_API.postman_collection.json
+├── vercel.json                # Vercel Python serverless deployment config
 ├── requirements.txt
 ├── .gitignore
 └── README.md
