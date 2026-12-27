@@ -1,0 +1,110 @@
+{
+  "info": {
+    "name": "CineShelf — Movie & Book Library API (v1)",
+    "description": "Complete CRUD & Error-Handling Postman Collection for ITP 133 API Project (Noel Mico Regulada, IT 3A).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "itemId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/health"
+      }
+    },
+    {
+      "name": "2. List All Movies & Books (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/items"
+      }
+    },
+    {
+      "name": "3. Filter Completed Movies (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/items?media_type=movie&status=completed"
+      }
+    },
+    {
+      "name": "4. Create New Book (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"The Pragmatic Programmer\",\n  \"media_type\": \"book\",\n  \"creator\": \"David Thomas & Andrew Hunt\",\n  \"genre\": \"Software Engineering\",\n  \"release_year\": 2019,\n  \"status\": \"in_progress\",\n  \"rating\": 4.8,\n  \"notes\": \"20th Anniversary Edition.\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/items"
+      }
+    },
+    {
+      "name": "5. Get Single Item by ID (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "6. Full Update Item via PUT (200 OK)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Interstellar (IMAX Rewatch)\",\n  \"media_type\": \"movie\",\n  \"creator\": \"Christopher Nolan\",\n  \"genre\": \"Sci-Fi\",\n  \"release_year\": 2014,\n  \"status\": \"completed\",\n  \"rating\": 5.0,\n  \"notes\": \"Even better on the second watch.\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "7. Partial Update via PATCH (200 OK)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"completed\",\n  \"rating\": 4.9\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "8. Delete Item by ID (200 OK)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "9. Library Summary Stats (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/stats"
+      }
+    },
+    {
+      "name": "10. Error Demo — Validation Failure (400 Bad Request)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"media_type\": \"podcast\",\n  \"creator\": \"Test\",\n  \"genre\": \"Sci-Fi\",\n  \"release_year\": 1700,\n  \"rating\": 9.9\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/items"
+      }
+    },
+    {
+      "name": "11. Error Demo — Missing Item (404 Not Found)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/items/9999"
+      }
+    }
+  ]
+}

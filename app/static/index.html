@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CineShelf — Movies &amp; Books</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-soft: #f3f1ec;
+      --text: #1c1917;
+      --muted: #78716c;
+      --border: #e7e5e4;
+      --accent: #c25e3e;
+      --accent-soft: #fdf2ee;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --indigo: #4338ca;
+      --indigo-soft: #eef2ff;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --shadow: 0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px rgba(28, 25, 23, 0.04);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #131211;
+      --surface: #1c1a18;
+      --surface-soft: #262320;
+      --text: #f5f5f4;
+      --muted: #a8a29e;
+      --border: #2e2a27;
+      --accent: #e07a5f;
+      --accent-soft: #2e1d18;
+      --teal: #2dd4bf;
+      --teal-soft: #132a27;
+      --indigo: #a5b4fc;
+      --indigo-soft: #1e2038;
+      --danger: #f87171;
+      --danger-soft: #2f1919;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Top Bar */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--text);
+      color: var(--bg);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--muted);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      border-color: var(--text);
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+      border-color: transparent;
+      transform: none;
+    }
+
+    .btn-icon {
+      width: 36px;
+      padding: 0;
+      font-size: 1rem;
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 11px;
+      font-size: 0.78rem;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-soft);
+      border-color: transparent;
+      transform: none;
+    }
+
+    /* Compact Metric Strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 720px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-top: 2px;
+    }
+
+    .metric-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Filter Bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .search-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 240px;
+    }
+
+    .input, .select, .textarea {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .search-input {
+      width: 240px;
+      max-width: 100%;
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+
+    .status-select {
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .card:hover {
+      border-color: var(--muted);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .pill-movie { background: var(--accent-soft); color: var(--accent); }
+    .pill-book { background: var(--indigo-soft); color: var(--indigo); }
+
+    .rating-chip {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .rating-chip span {
+      color: var(--accent);
+      margin-right: 2px;
+    }
+
+    .card-title {
+      margin: 8px 0 3px;
+      font-size: 1.08rem;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+
+    .card-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .card-notes {
+      margin: 10px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .inline-status {
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .inline-status.completed {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-color: transparent;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Empty State */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 52px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 14, 13, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+      animation: pop 0.16s ease-out;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 650;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select, .field textarea { width: 100%; }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-error {
+      display: none;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.82rem;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    footer a:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">CS</div>
+        <div>
+          <h1>CineShelf</h1>
+          <p>Personal Movie &amp; Book Library · REST API v1</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a class="btn btn-ghost" href="/docs" target="_blank">Swagger Docs</a>
+        <a class="btn btn-ghost" href="/redoc" target="_blank">ReDoc</a>
+        <button class="btn btn-icon" id="themeBtn" type="button" title="Toggle light/dark theme">☾</button>
+        <button class="btn btn-primary" id="openAddBtn" type="button">+ Add Item</button>
+      </div>
+    </header>
+
+    <section class="metrics" aria-label="Library Summary">
+      <div class="metric">
+        <div class="metric-label">Total Catalog</div>
+        <div class="metric-value" id="m-total">0</div>
+        <div class="metric-sub" id="m-comp">0 completed</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Movies</div>
+        <div class="metric-value" id="m-movies">0</div>
+        <div class="metric-sub">Watchlist &amp; watched</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Books</div>
+        <div class="metric-value" id="m-books">0</div>
+        <div class="metric-sub">Reading shelf</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Average Rating</div>
+        <div class="metric-value" id="m-avg">—</div>
+        <div class="metric-sub">Out of 5.0</div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="tabs" role="tablist" aria-label="Filter by media type">
+        <button class="tab active" data-type="" type="button">All</button>
+        <button class="tab" data-type="movie" type="button">Movies</button>
+        <button class="tab" data-type="book" type="button">Books</button>
+      </div>
+
+      <div class="search-group">
+        <select id="filterStatus" class="select status-select" aria-label="Filter by status">
+          <option value="">Any status</option>
+          <option value="planned">Planned</option>
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+          <option value="dropped">Dropped</option>
+        </select>
+        <input id="searchInput" class="input search-input" type="search" placeholder="Search title or creator..." />
+      </div>
+    </section>
+
+    <main class="grid" id="itemsGrid">
+      <div class="empty">Loading your library...</div>
+    </main>
+
+    <footer>
+      <span>CineShelf API v1.0.0 · FastAPI + SQLite · ITP 133 (Noel Mico Regulada, IT 3A)</span>
+      <div style="display:flex;gap:14px;">
+        <a href="/api/v1/items" target="_blank">/api/v1/items</a>
+        <a href="/api/v1/stats" target="_blank">/api/v1/stats</a>
+        <a href="/openapi.json" target="_blank">/openapi.json</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Modal (handles POST and PUT cleanly) -->
+  <div class="backdrop" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Add Movie or Book</h2>
+        <button class="btn btn-ghost btn-icon" id="closeModalBtn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="form-error" id="formError"></div>
+
+      <form id="itemForm">
+        <input type="hidden" id="itemId" />
+
+        <div class="field">
+          <label for="fTitle">Title *</label>
+          <input class="input" id="fTitle" required maxlength="150" placeholder="e.g., Interstellar or Atomic Habits" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="fType">Type *</label>
+            <select class="select" id="fType">
+              <option value="movie">Movie</option>
+              <option value="book">Book</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fYear">Release Year *</label>
+            <input class="input" id="fYear" type="number" min="1888" max="2030" value="2024" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fCreator" id="fCreatorLabel">Director *</label>
+          <input class="input" id="fCreator" required maxlength="120" placeholder="e.g., Christopher Nolan" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="fGenre">Genre *</label>
+            <input class="input" id="fGenre" required maxlength="60" placeholder="Sci-Fi, Self-Help..." />
+          </div>
+          <div class="field">
+            <label for="fStatus">Status</label>
+            <select class="select" id="fStatus">
+              <option value="planned">Planned</option>
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+              <option value="dropped">Dropped</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fRating">Personal Rating (1.0 – 5.0, optional)</label>
+          <input class="input" id="fRating" type="number" step="0.1" min="1" max="5" placeholder="Leave blank if unrated" />
+        </div>
+
+        <div class="field">
+          <label for="fNotes">Notes (optional)</label>
+          <textarea class="textarea" id="fNotes" rows="3" maxlength="500" placeholder="Short review, favorite quote, or takeaway..."></textarea>
+        </div>
+
+        <div class="modal-foot">
+          <button class="btn" id="cancelModalBtn" type="button">Cancel</button>
+          <button class="btn btn-primary" id="saveBtn" type="submit">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightweight Delete Confirmation Modal -->
+  <div class="backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head">
+        <h2 id="delTitle">Remove Item?</h2>
+        <button class="btn btn-ghost btn-icon" id="closeDelBtn" type="button">✕</button>
+      </div>
+      <p style="margin:0 0 18px;font-size:0.9rem;color:var(--muted);" id="delPrompt">
+        This will permanently delete the selected entry from SQLite.
+      </p>
+      <div class="modal-foot">
+        <button class="btn" id="cancelDelBtn" type="button">Cancel</button>
+        <button class="btn btn-primary" id="confirmDelBtn" type="button" style="background:var(--danger);border-color:var(--danger);color:#fff;">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      mediaType: "",
+      status: "",
+      search: "",
+      pendingDeleteId: null,
+      searchTimer: null,
+      itemsById: new Map(),
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    let toastTimer;
+    function showToast(text) {
+      const el = $("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // Theme handling
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      $("themeBtn").textContent = theme === "dark" ? "☀" : "☾";
+      localStorage.setItem("cineshelf_theme", theme);
+    }
+    applyTheme(localStorage.getItem("cineshelf_theme") || "light");
+    $("themeBtn").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    // Dynamic Creator label (Director vs Author)
+    function syncCreatorLabel() {
+      const isBook = $("fType").value === "book";
+      $("fCreatorLabel").textContent = isBook ? "Author *" : "Director *";
+      $("fCreator").placeholder = isBook ? "e.g., James Clear" : "e.g., Christopher Nolan";
+    }
+    $("fType").addEventListener("change", syncCreatorLabel);
+
+    // Fetch Stats (GET /api/v1/stats)
+    async function loadStats() {
+      try {
+        const res = await fetch("/api/v1/stats");
+        if (!res.ok) return;
+        const s = await res.json();
+        $("m-total").textContent = s.total_items;
+        $("m-comp").textContent = `${s.completed_count} completed`;
+        $("m-movies").textContent = s.total_movies;
+        $("m-books").textContent = s.total_books;
+        $("m-avg").textContent = s.average_rating !== null ? `★ ${s.average_rating}` : "—";
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Fetch Catalog (GET /api/v1/items)
+    async function loadItems() {
+      const params = new URLSearchParams();
+      if (state.mediaType) params.set("media_type", state.mediaType);
+      if (state.status) params.set("status", state.status);
+      if (state.search) params.set("search", state.search);
+
+      try {
+        const res = await fetch("/api/v1/items?" + params.toString());
+        if (!res.ok) throw new Error("Failed to load catalog");
+        const data = await res.json();
+        renderGrid(data.items);
+        loadStats();
+      } catch (err) {
+        $("itemsGrid").innerHTML = `<div class="empty">Unable to reach API server.</div>`;
+      }
+    }
+
+    function renderGrid(items) {
+      const grid = $("itemsGrid");
+      if (!items.length) {
+        grid.innerHTML = `
+          <div class="empty">
+            <div style="font-size:1rem;font-weight:600;color:var(--text);margin-bottom:6px;">No items found</div>
+            <div style="font-size:0.86rem;margin-bottom:14px;">Try adjusting your filters or add a new movie or book.</div>
+            <button class="btn btn-primary btn-sm" type="button" onclick="openCreateModal()">+ Add First Item</button>
+          </div>`;
+        return;
+      }
+
+      state.itemsById = new Map(items.map((it) => [it.id, it]));
+
+      grid.innerHTML = items.map((it) => {
+        const typeClass = it.media_type === "book" ? "pill-book" : "pill-movie";
+        const ratingHtml = it.rating !== null
+          ? `<div class="rating-chip"><span>★</span>${it.rating.toFixed(1)}</div>`
+          : `<div class="rating-chip" style="color:var(--muted);font-weight:500;">Unrated</div>`;
+        const notesHtml = it.notes ? `<p class="card-notes">${esc(it.notes)}</p>` : "";
+
+        return `
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <span class="pill ${typeClass}">${esc(it.media_type)} · ${it.release_year}</span>
+                ${ratingHtml}
+              </div>
+              <h3 class="card-title">${esc(it.title)}</h3>
+              <div class="card-meta">${esc(it.creator)} &nbsp;·&nbsp; ${esc(it.genre)}</div>
+              ${notesHtml}
+            </div>
+
+            <div class="card-footer">
+              <select class="inline-status ${esc(it.status)}" aria-label="Update status" onchange="quickPatchStatus(${it.id}, this.value)">
+                <option value="planned" ${it.status === "planned" ? "selected" : ""}>Planned</option>
+                <option value="in_progress" ${it.status === "in_progress" ? "selected" : ""}>In Progress</option>
+                <option value="completed" ${it.status === "completed" ? "selected" : ""}>Completed</option>
+                <option value="dropped" ${it.status === "dropped" ? "selected" : ""}>Dropped</option>
+              </select>
+
+              <div class="card-actions">
+                <button class="btn btn-ghost btn-sm" type="button" onclick="openEditModal(${it.id})">Edit</button>
+                <button class="btn btn-danger btn-sm" type="button" onclick="openDeleteModal(${it.id})">Delete</button>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    // Filter Controls
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mediaType = btn.dataset.type;
+        loadItems();
+      });
+    });
+
+    $("filterStatus").addEventListener("change", (e) => {
+      state.status = e.target.value;
+      loadItems();
+    });
+
+    $("searchInput").addEventListener("input", (e) => {
+      clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(() => {
+        state.search = e.target.value.trim();
+        loadItems();
+      }, 220);
+    });
+
+    // Modal Open / Close
+    function hideError() {
+      $("formError").style.display = "none";
+      $("formError").textContent = "";
+    }
+
+    function showError(msg) {
+      $("formError").textContent = msg;
+      $("formError").style.display = "block";
+    }
+
+    function openCreateModal() {
+      hideError();
+      $("itemForm").reset();
+      $("itemId").value = "";
+      $("fYear").value = new Date().getFullYear();
+      $("modalTitle").textContent = "Add Movie or Book";
+      $("saveBtn").textContent = "Create Item";
+      syncCreatorLabel();
+      $("itemModal").classList.add("open");
+      $("fTitle").focus();
+    }
+
+    // GET /api/v1/items/{id} before opening Edit Modal
+    async function openEditModal(id) {
+      hideError();
+      try {
+        const res = await fetch(`/api/v1/items/${id}`);
+        if (!res.ok) {
+          showToast(`GET /items/${id} → ${res.status} Not Found`);
+          return;
+        }
+        const it = await res.json();
+        $("itemId").value = it.id;
+        $("fTitle").value = it.title;
+        $("fType").value = it.media_type;
+        $("fYear").value = it.release_year;
+        $("fCreator").value = it.creator;
+        $("fGenre").value = it.genre;
+        $("fStatus").value = it.status;
+        $("fRating").value = it.rating !== null ? it.rating : "";
+        $("fNotes").value = it.notes || "";
+        $("modalTitle").textContent = `Edit #${it.id}`;
+        $("saveBtn").textContent = "Save Changes";
+        syncCreatorLabel();
+        $("itemModal").classList.add("open");
+        $("fTitle").focus();
+      } catch {
+        showToast("Error loading item details.");
+      }
+    }
+
+    function closeItemModal() {
+      $("itemModal").classList.remove("open");
+    }
+
+    $("openAddBtn").addEventListener("click", openCreateModal);
+    $("closeModalBtn").addEventListener("click", closeItemModal);
+    $("cancelModalBtn").addEventListener("click", closeItemModal);
+    $("itemModal").addEventListener("click", (e) => { if (e.target === $("itemModal")) closeItemModal(); });
+
+    // Submit Create (POST) or Full Update (PUT)
+    $("itemForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideError();
+
+      const id = $("itemId").value;
+      const ratingRaw = $("fRating").value.trim();
+      const notesRaw = $("fNotes").value.trim();
+      const payload = {
+        title: $("fTitle").value.trim(),
+        media_type: $("fType").value,
+        creator: $("fCreator").value.trim(),
+        genre: $("fGenre").value.trim(),
+        release_year: Number($("fYear").value),
+        status: $("fStatus").value,
+        rating: ratingRaw !== "" ? Number(ratingRaw) : null,
+        notes: notesRaw !== "" ? notesRaw : null,
+      };
+
+      const isEdit = Boolean(id);
+      const url = isEdit ? `/api/v1/items/${id}` : "/api/v1/items";
+      const method = isEdit ? "PUT" : "POST";
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (res.ok) {
+          closeItemModal();
+          showToast(isEdit ? `PUT /items/${id} → 200 Updated` : "POST /items → 201 Created");
+          loadItems();
+        } else {
+          const err = await res.json();
+          const detailMsg = err.details?.length
+            ? err.details.map((d) => `${d.field}: ${d.issue}`).join(" · ")
+            : err.message;
+          showError(`${res.status} ${err.error || "Error"} — ${detailMsg}`);
+        }
+      } catch {
+        showError("Network error while saving item.");
+      }
+    });
+
+    // Quick Partial Update (PATCH /api/v1/items/{id})
+    async function quickPatchStatus(id, newStatus) {
+      try {
+        const res = await fetch(`/api/v1/items/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus }),
+        });
+        if (res.ok) {
+          showToast(`PATCH /items/${id} → 200 Status updated`);
+          loadItems();
+        } else {
+          showToast(`PATCH failed (${res.status})`);
+          loadItems();
+        }
+      } catch {
+        showToast("Network error updating status.");
+      }
+    }
+
+    // Delete Modal (DELETE /api/v1/items/{id})
+    function openDeleteModal(id) {
+      const item = state.itemsById.get(id);
+      state.pendingDeleteId = id;
+      $("delPrompt").textContent = `Remove "${item ? item.title : "this item"}" (#${id}) from your library?`;
+      $("deleteModal").classList.add("open");
+    }
+
+    function closeDeleteModal() {
+      state.pendingDeleteId = null;
+      $("deleteModal").classList.remove("open");
+    }
+
+    $("closeDelBtn").addEventListener("click", closeDeleteModal);
+    $("cancelDelBtn").addEventListener("click", closeDeleteModal);
+    $("deleteModal").addEventListener("click", (e) => { if (e.target === $("deleteModal")) closeDeleteModal(); });
+
+    $("confirmDelBtn").addEventListener("click", async () => {
+      if (!state.pendingDeleteId) return;
+      const id = state.pendingDeleteId;
+      try {
+        const res = await fetch(`/api/v1/items/${id}`, { method: "DELETE" });
+        closeDeleteModal();
+        if (res.ok) {
+          showToast(`DELETE /items/${id} → 200 Removed`);
+          loadItems();
+        } else {
+          showToast(`DELETE failed (${res.status})`);
+        }
+      } catch {
+        showToast("Network error deleting item.");
+      }
+    });
+
+    // Escape key closes modals
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeItemModal();
+        closeDeleteModal();
+      }
+    });
+
+    loadItems();
+  </script>
+</body>
+</html>

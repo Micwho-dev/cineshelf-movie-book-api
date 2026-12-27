@@ -1,0 +1,831 @@
+openapi: 3.1.0
+info:
+  title: "CineShelf \u2014 Personal Movie & Book Library API"
+  description: 'A clean, RESTful API for managing a personal catalog of movies and
+    books (built for ITP 133: Systems Integration and Architecture 1). Supports full
+    CRUD operations, flexible filtering, library statistics, SQLite persistence, and
+    strict HTTP status codes (200, 201, 400, 404).'
+  contact:
+    name: "Noel Mico Regulada (IT 3A \u2014 DOrSU)"
+    email: noel.regulada@dorsu.edu.ph
+  license:
+    name: MIT License
+  version: 1.0.0
+paths:
+  /api/v1/health:
+    get:
+      tags:
+      - Utilities
+      summary: API health check
+      description: Simple liveness probe verifying that the CineShelf API server is
+        running.
+      operationId: health_check_api_v1_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/v1/items:
+    get:
+      tags:
+      - Movies & Books
+      summary: List all movies and books
+      description: Retrieve personal movies and books with optional filtering by media
+        type, status, genre, minimum rating, or keyword search.
+      operationId: get_all_items_api_v1_items_get
+      parameters:
+      - name: media_type
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/MediaType'
+          - type: 'null'
+          description: Filter by 'movie' or 'book'.
+          title: Media Type
+        description: Filter by 'movie' or 'book'.
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/ConsumptionStatus'
+          - type: 'null'
+          description: Filter by progress status.
+          title: Status
+        description: Filter by progress status.
+      - name: genre
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 60
+          - type: 'null'
+          description: Case-insensitive genre match.
+          title: Genre
+        description: Case-insensitive genre match.
+      - name: min_rating
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 5.0
+            minimum: 1.0
+          - type: 'null'
+          description: Return items rated at or above this score.
+          title: Min Rating
+        description: Return items rated at or above this score.
+      - name: search
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 100
+          - type: 'null'
+          description: Search keyword in title or creator.
+          title: Search
+        description: Search keyword in title or creator.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          description: Maximum number of items returned.
+          default: 50
+          title: Limit
+        description: Maximum number of items returned.
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          description: Number of matching items to skip.
+          default: 0
+          title: Offset
+        description: Number of matching items to skip.
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaListResponse'
+        '400':
+          description: Invalid query parameter value.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Movies & Books
+      summary: Create a new movie or book
+      description: Add a new movie or book to the personal library. Returns 201 Created
+        with the saved item.
+      operationId: create_media_item_api_v1_items_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaItemCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaItemResponse'
+        '400':
+          description: Missing required field or invalid field value.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/items/{item_id}:
+    get:
+      tags:
+      - Movies & Books
+      summary: Get a single movie or book by ID
+      operationId: get_single_item_api_v1_items__item_id__get
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          description: Positive integer ID of the movie or book.
+          title: Item Id
+        description: Positive integer ID of the movie or book.
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaItemResponse'
+        '400':
+          description: Invalid item_id path parameter.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Media item not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - Movies & Books
+      summary: Replace an existing movie or book (full update)
+      operationId: update_media_item_api_v1_items__item_id__put
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          description: ID of the movie or book to update.
+          title: Item Id
+        description: ID of the movie or book to update.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaItemUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaItemResponse'
+        '400':
+          description: Validation error in request body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Media item not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    patch:
+      tags:
+      - Movies & Books
+      summary: Partially update a movie or book
+      description: Update one or more fields (such as status, rating, or notes) without
+        resending the full record.
+      operationId: patch_media_item_api_v1_items__item_id__patch
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          description: ID of the movie or book to patch.
+          title: Item Id
+        description: ID of the movie or book to patch.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaItemPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaItemResponse'
+        '400':
+          description: Validation error or empty patch payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Media item not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Movies & Books
+      summary: Delete a movie or book by ID
+      operationId: delete_media_item_api_v1_items__item_id__delete
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          description: ID of the movie or book to delete.
+          title: Item Id
+        description: ID of the movie or book to delete.
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResponse'
+        '404':
+          description: Media item not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/stats:
+    get:
+      tags:
+      - Movies & Books
+      - Utilities
+      summary: Get personal library summary statistics
+      operationId: get_stats_api_v1_stats_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryStatsResponse'
+components:
+  schemas:
+    ConsumptionStatus:
+      type: string
+      enum:
+      - planned
+      - in_progress
+      - completed
+      - dropped
+      title: ConsumptionStatus
+      description: Progress state for watching a movie or reading a book.
+    DeleteResponse:
+      properties:
+        message:
+          type: string
+          title: Message
+          examples:
+          - Media item deleted successfully.
+        deleted_id:
+          type: integer
+          title: Deleted Id
+          examples:
+          - 1
+      type: object
+      required:
+      - message
+      - deleted_id
+      title: DeleteResponse
+      description: Confirmation payload returned by DELETE /api/v1/items/{item_id}.
+    ErrorResponse:
+      properties:
+        error:
+          type: string
+          title: Error
+          examples:
+          - Bad Request
+        status_code:
+          type: integer
+          title: Status Code
+          examples:
+          - 400
+        message:
+          type: string
+          title: Message
+          examples:
+          - Request validation failed. Check the field errors below.
+        details:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/FieldErrorDetail'
+            type: array
+          - type: 'null'
+          title: Details
+      type: object
+      required:
+      - error
+      - status_code
+      - message
+      title: ErrorResponse
+      description: Consistent error envelope returned on 400 Bad Request and 404 Not
+        Found.
+    FieldErrorDetail:
+      properties:
+        field:
+          type: string
+          title: Field
+          examples:
+          - rating
+        issue:
+          type: string
+          title: Issue
+          examples:
+          - Input should be less than or equal to 5
+      type: object
+      required:
+      - field
+      - issue
+      title: FieldErrorDetail
+      description: Pinpoints a single invalid request field.
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    LibraryStatsResponse:
+      properties:
+        total_items:
+          type: integer
+          title: Total Items
+        total_movies:
+          type: integer
+          title: Total Movies
+        total_books:
+          type: integer
+          title: Total Books
+        completed_count:
+          type: integer
+          title: Completed Count
+        average_rating:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Average Rating
+      type: object
+      required:
+      - total_items
+      - total_movies
+      - total_books
+      - completed_count
+      - average_rating
+      title: LibraryStatsResponse
+      description: Aggregate summary counts returned by GET /api/v1/stats.
+    MediaItemCreate:
+      properties:
+        title:
+          type: string
+          maxLength: 150
+          minLength: 1
+          title: Title
+          description: Official title of the movie or book.
+          examples:
+          - Spirited Away
+        media_type:
+          $ref: '#/components/schemas/MediaType'
+          description: 'Category of the item: either ''movie'' or ''book''.'
+          examples:
+          - movie
+        creator:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Creator
+          description: Director (for movies) or Author (for books).
+          examples:
+          - Hayao Miyazaki
+        genre:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Genre
+          description: Primary genre label (e.g., Sci-Fi, Fantasy, Self-Help, Thriller).
+          examples:
+          - Animation / Fantasy
+        release_year:
+          type: integer
+          maximum: 2030.0
+          minimum: 1888.0
+          title: Release Year
+          description: "Four-digit publication or theatrical release year (1888\u2013\
+            2030)."
+          examples:
+          - 2001
+        status:
+          $ref: '#/components/schemas/ConsumptionStatus'
+          description: Current personal tracking state.
+          default: planned
+          examples:
+          - completed
+        rating:
+          anyOf:
+          - type: number
+            maximum: 5.0
+            minimum: 1.0
+          - type: 'null'
+          title: Rating
+          description: Optional personal score from 1.0 to 5.0 (rounded to 1 decimal).
+          examples:
+          - 4.9
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Notes
+          description: Optional personal review, quote, or reminder notes.
+          examples:
+          - Timeless Studio Ghibli masterpiece.
+      type: object
+      required:
+      - title
+      - media_type
+      - creator
+      - genre
+      - release_year
+      title: MediaItemCreate
+      description: Request payload for POST /api/v1/items.
+      example:
+        creator: David Thomas & Andrew Hunt
+        genre: Software Engineering
+        media_type: book
+        notes: "20th Anniversary Edition \u2014 great chapters on orthogonality and\
+          \ DRY."
+        rating: 4.8
+        release_year: 2019
+        status: in_progress
+        title: The Pragmatic Programmer
+    MediaItemPatch:
+      properties:
+        title:
+          anyOf:
+          - type: string
+            maxLength: 150
+            minLength: 1
+          - type: 'null'
+          title: Title
+        media_type:
+          anyOf:
+          - $ref: '#/components/schemas/MediaType'
+          - type: 'null'
+        creator:
+          anyOf:
+          - type: string
+            maxLength: 120
+            minLength: 1
+          - type: 'null'
+          title: Creator
+        genre:
+          anyOf:
+          - type: string
+            maxLength: 60
+            minLength: 1
+          - type: 'null'
+          title: Genre
+        release_year:
+          anyOf:
+          - type: integer
+            maximum: 2030.0
+            minimum: 1888.0
+          - type: 'null'
+          title: Release Year
+        status:
+          anyOf:
+          - $ref: '#/components/schemas/ConsumptionStatus'
+          - type: 'null'
+        rating:
+          anyOf:
+          - type: number
+            maximum: 5.0
+            minimum: 1.0
+          - type: 'null'
+          title: Rating
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Notes
+      type: object
+      title: MediaItemPatch
+      description: Request payload for partial updates via PATCH /api/v1/items/{item_id}.
+    MediaItemResponse:
+      properties:
+        title:
+          type: string
+          maxLength: 150
+          minLength: 1
+          title: Title
+          description: Official title of the movie or book.
+          examples:
+          - Spirited Away
+        media_type:
+          $ref: '#/components/schemas/MediaType'
+          description: 'Category of the item: either ''movie'' or ''book''.'
+          examples:
+          - movie
+        creator:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Creator
+          description: Director (for movies) or Author (for books).
+          examples:
+          - Hayao Miyazaki
+        genre:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Genre
+          description: Primary genre label (e.g., Sci-Fi, Fantasy, Self-Help, Thriller).
+          examples:
+          - Animation / Fantasy
+        release_year:
+          type: integer
+          maximum: 2030.0
+          minimum: 1888.0
+          title: Release Year
+          description: "Four-digit publication or theatrical release year (1888\u2013\
+            2030)."
+          examples:
+          - 2001
+        status:
+          $ref: '#/components/schemas/ConsumptionStatus'
+          description: Current personal tracking state.
+          default: planned
+          examples:
+          - completed
+        rating:
+          anyOf:
+          - type: number
+            maximum: 5.0
+            minimum: 1.0
+          - type: 'null'
+          title: Rating
+          description: Optional personal score from 1.0 to 5.0 (rounded to 1 decimal).
+          examples:
+          - 4.9
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Notes
+          description: Optional personal review, quote, or reminder notes.
+          examples:
+          - Timeless Studio Ghibli masterpiece.
+        id:
+          type: integer
+          title: Id
+          description: Unique auto-incrementing database identifier.
+          examples:
+          - 1
+        created_at:
+          type: string
+          title: Created At
+          description: ISO-8601 UTC timestamp when the item was created.
+        updated_at:
+          type: string
+          title: Updated At
+          description: ISO-8601 UTC timestamp of the last update.
+      type: object
+      required:
+      - title
+      - media_type
+      - creator
+      - genre
+      - release_year
+      - id
+      - created_at
+      - updated_at
+      title: MediaItemResponse
+      description: Standard representation of a stored movie or book returned by the
+        API.
+    MediaItemUpdate:
+      properties:
+        title:
+          type: string
+          maxLength: 150
+          minLength: 1
+          title: Title
+          description: Official title of the movie or book.
+          examples:
+          - Spirited Away
+        media_type:
+          $ref: '#/components/schemas/MediaType'
+          description: 'Category of the item: either ''movie'' or ''book''.'
+          examples:
+          - movie
+        creator:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Creator
+          description: Director (for movies) or Author (for books).
+          examples:
+          - Hayao Miyazaki
+        genre:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Genre
+          description: Primary genre label (e.g., Sci-Fi, Fantasy, Self-Help, Thriller).
+          examples:
+          - Animation / Fantasy
+        release_year:
+          type: integer
+          maximum: 2030.0
+          minimum: 1888.0
+          title: Release Year
+          description: "Four-digit publication or theatrical release year (1888\u2013\
+            2030)."
+          examples:
+          - 2001
+        status:
+          $ref: '#/components/schemas/ConsumptionStatus'
+          description: Current personal tracking state.
+          default: planned
+          examples:
+          - completed
+        rating:
+          anyOf:
+          - type: number
+            maximum: 5.0
+            minimum: 1.0
+          - type: 'null'
+          title: Rating
+          description: Optional personal score from 1.0 to 5.0 (rounded to 1 decimal).
+          examples:
+          - 4.9
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Notes
+          description: Optional personal review, quote, or reminder notes.
+          examples:
+          - Timeless Studio Ghibli masterpiece.
+      type: object
+      required:
+      - title
+      - media_type
+      - creator
+      - genre
+      - release_year
+      title: MediaItemUpdate
+      description: Request payload for full replacement via PUT /api/v1/items/{item_id}.
+      example:
+        creator: David Thomas & Andrew Hunt
+        genre: Software Engineering
+        media_type: book
+        notes: Finished reading! Essential reference for API design.
+        rating: 5.0
+        release_year: 2019
+        status: completed
+        title: The Pragmatic Programmer
+    MediaListResponse:
+      properties:
+        total:
+          type: integer
+          title: Total
+          description: Total matching items before limit/offset slicing.
+          examples:
+          - 4
+        count:
+          type: integer
+          title: Count
+          description: Number of items returned in this response.
+          examples:
+          - 4
+        items:
+          items:
+            $ref: '#/components/schemas/MediaItemResponse'
+          type: array
+          title: Items
+      type: object
+      required:
+      - total
+      - count
+      - items
+      title: MediaListResponse
+      description: Paginated collection response for GET /api/v1/items.
+    MediaType:
+      type: string
+      enum:
+      - movie
+      - book
+      title: MediaType
+      description: Supported catalog item categories.
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
