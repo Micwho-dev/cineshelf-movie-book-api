@@ -93,7 +93,7 @@ def health_check():
     return {
         "status": "ok",
         "service": "CineShelf Movie & Book API",
-        "version": os.environ.get("APP_VERSION", "1.1.0"),
+        "version": os.environ.get("APP_VERSION", "1.1.1"),
         "environment": os.environ.get("APP_ENV", "production" if os.environ.get("VERCEL") else "development"),
     }
 
