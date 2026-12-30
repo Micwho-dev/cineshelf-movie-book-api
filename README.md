@@ -172,3 +172,38 @@ curl -X POST http://127.0.0.1:8000/api/v1/items \
 4. **Distinguishing `PUT` vs. `PATCH`:** `PUT` enforces full-resource replacement (requiring all mandatory fields), while `PATCH` supports ergonomic partial updates—such as marking a book `completed` and adding a `5.0` rating without resending the full record.
 5. **Consistent `400 Bad Request` & `404 Not Found` Contracts:** Rather than exposing raw framework exceptions, a custom validation handler translates Pydantic errors into a single predictable `ErrorResponse` JSON envelope (`error`, `status_code`, `message`, `details`) so client developers always know how to parse failures.
 6. **Layered Separation of Concerns:** Isolating `schemas.py` (validation), `routers/items.py` (HTTP), and `repository.py` (SQLite SQL) enables easy swapping of SQLite for PostgreSQL in the future without touching a single endpoint contract.
+
+---
+
+## 7. CI/CD Pipeline — Automating the API Lifecycle
+
+![CineShelf CI/CD Pipeline](docs/cicd_pipeline.png)
+
+### Chosen Tools
+- **Source Control & CI/CD Platform:** **GitHub Actions** (`.github/workflows/ci-cd.yml`) — chosen because it integrates natively with our GitHub repository (`Micwho-dev/cineshelf-movie-book-api`) with zero external runner maintenance.
+- **Automated Testing:** **Pytest** — separated into pure business-logic unit tests (`tests/test_unit_logic.py`) and HTTP CRUD integration tests (`tests/test_items_api.py`).
+- **Deployment Target & Container Support:** **Vercel Production** (`https://cineshelf-movie-book-api.vercel.app`) via `vercel.json`, plus a production-ready `Dockerfile` for portable container deployments.
+
+### How to Manually Trigger the Pipeline
+The workflow includes the `workflow_dispatch` trigger so instructors or developers can run the full CI/CD pipeline on demand without pushing a dummy commit:
+1. Open https://github.com/Micwho-dev/cineshelf-movie-book-api/actions in your browser.
+2. Select **CineShelf API CI/CD Pipeline** from the left workflows sidebar.
+3. Click the **Run workflow** dropdown on the right, keep branch **`main`**, optionally type a reason, and click **Run workflow**.
+
+### Step-by-Step Pipeline Walkthrough
+```text
+Push to feature/* or main (or Manual Trigger)
+  └─► Phase 2 — CI Job (ci-build-and-test)
+        1. Checkout code & set up Python 3.12 with pip cache
+        2. Install dependencies (requirements.txt)
+        3. Build check: compile Python bytecode (compileall) & verify OpenAPI 3.1 schema
+        4. Run Unit Tests (pytest tests/test_unit_logic.py -v) — stops immediately on failure
+        5. Run Integration Tests (pytest tests/test_items_api.py -v) — stops immediately on failure
+        6. Package deployable distribution (dist/cineshelf-api-dist.zip) & upload CI Artifact
+  └─► Phase 3 — CD Job (cd-deploy-and-verify) [GATE: main branch ONLY + CI must pass]
+        7. Download the verified CI artifact (cineshelf-api-distribution)
+        8. Trigger/confirm Vercel Production deployment (Git-linked + optional Deploy Hook)
+        9. Post-Deployment Health Check: poll GET /api/v1/health & GET /api/v1/items on
+           https://cineshelf-movie-book-api.vercel.app expecting HTTP 200 & {"status":"ok"}
+```
+

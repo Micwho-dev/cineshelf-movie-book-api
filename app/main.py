@@ -89,8 +89,13 @@ def serve_web_client():
     summary="API health check",
 )
 def health_check():
-    """Simple liveness probe verifying that the CineShelf API server is running."""
-    return {"status": "ok", "service": "CineShelf Movie & Book API", "version": "1.0.0"}
+    """Liveness probe verifying that the CineShelf API server is live and healthy."""
+    return {
+        "status": "ok",
+        "service": "CineShelf Movie & Book API",
+        "version": os.environ.get("APP_VERSION", "1.1.0"),
+        "environment": os.environ.get("APP_ENV", "production" if os.environ.get("VERCEL") else "development"),
+    }
 
 
 app.include_router(items_router)
