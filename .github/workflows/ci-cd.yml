@@ -1,0 +1,106 @@
+name: CineShelf API CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Optional reason for manually triggering the CI/CD pipeline"
+        required: false
+        default: "Manual CI/CD verification run"
+
+permissions:
+  contents: read
+
+jobs:
+  ci-build-and-test:
+    name: Phase 2 — CI (Build, Unit & Integration Tests, Artifact)
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 2. Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: 3. Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 4. Build & static syntax validation
+        run: |
+          python -m compileall -q app tests
+          python -c "from app.main import app; spec = app.openapi(); assert '/api/v1/items' in spec['paths']; print('OpenAPI verified:', len(spec['paths']), 'paths')"
+
+      - name: 5. Run unit tests (business logic & repository)
+        run: pytest tests/test_unit_logic.py -v
+
+      - name: 6. Run API integration tests (HTTP CRUD & error contracts)
+        run: pytest tests/test_items_api.py -v
+
+      - name: 7. Package deployable distribution artifact
+        run: |
+          mkdir -p dist
+          zip -r dist/cineshelf-api-dist.zip app/ requirements.txt vercel.json Dockerfile docs/openapi.json docs/openapi.yaml
+          ls -lh dist/cineshelf-api-dist.zip
+
+      - name: 8. Upload CI build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cineshelf-api-distribution
+          path: dist/cineshelf-api-dist.zip
+          retention-days: 14
+
+  cd-deploy-and-verify:
+    name: Phase 3 — CD (Main Gate, Vercel Release & Live Health Check)
+    needs: ci-build-and-test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Download verified CI artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cineshelf-api-distribution
+          path: dist
+
+      - name: 2. Confirm artifact & trigger Vercel production deployment
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          ls -lh dist/cineshelf-api-dist.zip
+          if [ -n "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            echo "Triggering Vercel production deployment via Deploy Hook..."
+            curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL"
+            echo ""
+          else
+            echo "Vercel Git-linked production deployment active on main branch."
+          fi
+
+      - name: 3. Post-deployment live health check verification
+        run: |
+          LIVE_BASE="https://cineshelf-movie-book-api.vercel.app"
+          echo "Verifying live deployment at $LIVE_BASE ..."
+          for attempt in $(seq 1 12); do
+            STATUS=$(curl -sS -o /tmp/health.json -w "%{http_code}" "$LIVE_BASE/api/v1/health" || echo "000")
+            echo "Attempt $attempt: HTTP $STATUS — $(cat /tmp/health.json 2>/dev/null || true)"
+            if [ "$STATUS" = "200" ] && grep -q '"status":"ok"' /tmp/health.json; then
+              echo "Health check PASSED! Verifying primary CRUD resource..."
+              ITEMS_STATUS=$(curl -sS -o /tmp/items.json -w "%{http_code}" "$LIVE_BASE/api/v1/items")
+              echo "GET /api/v1/items -> HTTP $ITEMS_STATUS"
+              test "$ITEMS_STATUS" = "200"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "ERROR: Live deployment failed post-deployment health check!"
+          exit 1
